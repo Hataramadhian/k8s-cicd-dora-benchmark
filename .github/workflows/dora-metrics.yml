@@ -1,0 +1,21 @@
+# Recomputes DORA metrics from data/events.csv (or the sample file) on demand.
+name: dora-metrics
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["data/**", "scripts/**"]
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run metric calculation
+        run: |
+          FILE=data/events.csv
+          [ -f "$FILE" ] || FILE=data/sample_events.csv
+          python scripts/dora_metrics.py "$FILE" | tee -a "$GITHUB_STEP_SUMMARY"
